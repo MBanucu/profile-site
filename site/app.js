@@ -161,9 +161,8 @@ function renderDetail(){
 
 // Self-hosted, cookie-free traffic counter. One beacon per rendered page
 // view goes to the phone server, which stores only aggregate counters.
-// Visiting once with ?notrack=1 excludes this browser from counting
-// (?notrack=0 includes it again); the public totals in the footer are
-// shown either way.
+// All visitors are counted, with no opt-out and no exceptions; the public
+// totals are shown in the footer.
 const trafficBase=(()=>{try{return new URL(document.currentScript.src).pathname.replace(/app\.js$/,'');}catch(e){return '/';}})();
 function renderTraffic(){
  if(!trafficStats)return;
@@ -186,17 +185,11 @@ function renderTraffic(){
 }
 function trafficInit(){
  const params=new URLSearchParams(location.search);
- try{
-  if(params.get('notrack')=='1')localStorage.notrack='1';
-  if(params.get('notrack')=='0')delete localStorage.notrack;
- }catch(e){}
+ try{delete localStorage.notrack;}catch(e){}
  const loadStats=()=>fetch(trafficBase+'api/stats/public')
   .then(r=>r.ok?r.json():null)
   .then(s=>{if(s){trafficStats=s;renderTraffic();}})
   .catch(()=>{});
- let excluded=false;
- try{excluded=localStorage.notrack=='1';}catch(e){}
- if(excluded||navigator.doNotTrack=='1'){loadStats();return;}
  let newVisit=false;
  try{
   newVisit=!sessionStorage.trafficVisit;

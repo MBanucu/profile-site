@@ -1,6 +1,6 @@
 # Traffic counter concept for Michael's profile website
 
-Status: implemented and deployed 2026-12-22 with the public footer counter from day one, at Michael's choice. Counting started clean at 0 after Muse's test hit was reset.
+Status: implemented and deployed 2026-12-22 with the public footer counter from day one, at Michael's choice. Counting started clean at 0 after Muse's test hit was reset. Amendment 2026-12-22 evening: Michael directed that the counter counts all visitors, so the ?notrack opt-out and the Do-Not-Track exception described below were removed again; every rendered page view counts, including Michael's own.
 Site: https://phone-router-phone.taila03a31.ts.net/ — static pages served by
 `server.py` in Termux on the phone (127.0.0.1:18080) behind Tailscale Funnel.
 
