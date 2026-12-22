@@ -46,8 +46,11 @@ The stack is also documented on the site itself, on the
 
 - There is no build step: edit the files in `site/` directly, deploy, and
   verify live. Keep `data-en` and `data-de` counts balanced on every page.
-- The PDFs in `site/docs/` are Michael's application documents; they are
-  already published on the site, but think before pushing this repository
-  anywhere public.
+- The PDFs in `site/docs/` are Michael's application documents and are
+  intentionally not part of this public repository (see `.gitignore`).
+  They live only in the local working copy and on the phone; deployment
+  never deletes files on the phone, so they keep being served. From a
+  fresh clone, copy the PDFs into `site/docs/` before deploying if the
+  document links should work.
 - Secrets and runtime data (stats database, stats token, server log) live
   only on the phone and must never be committed here.

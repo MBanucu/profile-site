@@ -3,3 +3,4 @@ __pycache__/
 *.bak
 server.log
 .DS_Store
+site/docs/*.pdf
