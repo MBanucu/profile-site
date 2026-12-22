@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Michael Banucu — Software Engineer</title>
+<meta name="description" content="Michael Banucu: software engineer, B.Sc. Electrical Engineering & Information Technology, mathematics student.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2312233d%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22700%22%20fill%3D%22%2358a6ff%22%20text-anchor%3D%22middle%22%3EMB%3C%2Ftext%3E%3C%2Fsvg%3E">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--fg:#e6edf3;--mut:#8b949e;--acc:#58a6ff;--acc2:#3fb950}
+body.light{--bg:#f6f8fa;--card:#fff;--fg:#1f2328;--mut:#59636e;--acc:#0969da;--acc2:#1a7f37}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.65}
+main{max-width:760px;margin:auto;padding:3rem 1.5rem 4rem}
+.toolbar{position:fixed;top:.8rem;right:.8rem;display:flex;gap:.4rem}
+.toolbar button{background:var(--card);color:var(--fg);border:1px solid #30363d;border-radius:999px;padding:.35rem .9rem;cursor:pointer}
+header{text-align:center;margin-bottom:2.5rem}
+header img{width:110px;height:110px;border-radius:50%;border:3px solid var(--acc)}
+h1{margin:.5rem 0 .1rem;font-size:2.2rem}.tag{color:var(--acc)}
+h2{color:var(--acc);border-bottom:1px solid #30363d;padding-bottom:.3rem;margin-top:2.5rem}
+.card{background:var(--card);border:1px solid #30363d;border-radius:12px;padding:1rem 1.3rem;margin:.8rem 0}
+.card h3{margin:.2rem 0}.when{color:var(--acc2);font-size:.9rem;font-weight:600}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.cta{display:inline-block;background:var(--acc2);color:#fff;padding:.55rem 1.5rem;border-radius:8px;font-weight:600;margin:.3rem}
+.cta.alt{background:var(--card);border:1px solid var(--acc);color:var(--acc)}
+footer{text-align:center;color:var(--mut);font-size:.9rem;padding:2rem}
+</style></head><body>
+<div class="toolbar"><button id="themeBtn">🌙</button><button id="langBtn">DE</button></div>
+<main>
+<header>
+<img src="https://avatars.githubusercontent.com/u/23436598?v=4" alt="Michael Banucu">
+<h1>Michael Banucu</h1>
+<div class="tag" id="tagline">Software Engineer · Electrical Engineering B.Sc. · Mathematics student</div>
+<p id="intro" style="color:var(--mut)">Germany · Open to work. I build systems where software meets hardware: automotive tooling, Android apps, embedded controllers, numerical simulation — and infrastructure for AI coding agents.</p>
+<p><a class="cta" id="ctaContact" href="mailto:michael.banucu@googlemail.com">Contact me</a><a class="cta alt" href="https://github.com/MBanucu">GitHub</a></p>
+</header>
+
+<h2 data-en="About" data-de="Über mich">About</h2>
+<p id="about">Engineer with a B.Sc. in Electrical Engineering and Information Technology from the University of Stuttgart, where my bachelor thesis optimized the Schwarz domain-decomposition method in magnetostatics with FEM simulation (COMSOL). I also studied physics and mathematics in Stuttgart and am completing a B.Sc. in Mathematics at FernUniversität Hagen. Professionally I have shipped automotive software at Vector Informatik and as a consultant at BMW, CAD tooling for laser micromachining, and real-time sensor visualisation. In 2019–2023 I ran my own Tesla Model 3 rental business in Berlin end to end. Today I build open-source tooling for AI coding agents on Android/Termux, NixOS and Tailscale. This page is served from my phone.</p>
+
+<h2 data-en="Work experience" data-de="Berufserfahrung">Work experience</h2>
+<div id="jobs"></div>
+
+<h2 data-en="Selected projects" data-de="Ausgewählte Projekte">Selected projects</h2>
+<div id="projects"></div>
+
+<h2 data-en="Education" data-de="Ausbildung">Education</h2>
+<div id="edu"></div>
+
+<h2 data-en="Contact" data-de="Kontakt">Contact</h2>
+<div class="card"><p>📧 <a href="mailto:michael.banucu@googlemail.com">michael.banucu@googlemail.com</a><br>
+🐙 <a href="https://github.com/MBanucu">github.com/MBanucu</a><br>
+📄 <span id="docsLab">Full application documents (CV, certificates):</span> <a href="https://github.com/MBanucu/application/tree/master/Bewerbung/build/English">github.com/MBanucu/application</a></p>
+<p id="contactNote">If you need help with a hard systems problem, contact me — I have time, and I like building things that work.</p></div>
+</main>
+<footer>© <span id="y"></span> Michael Banucu · <span id="footNote">Served from an Android phone</span></footer>
+<script>
+var lang='en';
+const T={
+en:{tagline:'Software Engineer · Electrical Engineering B.Sc. · Mathematics student',
+intro:'Germany · Open to work. I build systems where software meets hardware: automotive tooling, Android apps, embedded controllers, numerical simulation — and infrastructure for AI coding agents.',
+cta:'Contact me',docs:'Full application documents (CV, certificates):',
+note:'If you need help with a hard systems problem, contact me — I have time, and I like building things that work.',
+foot:'Served from an Android phone',
+about:document.getElementById('about').textContent,
+jobs:[['05/2023 – 02/2024','Consultant, Software Development — BMW AG (via MEGIST GmbH)','Docker, Python, C, C++, Git, CANoe, Unreal Engine 5, Arduino, MCP2515.'],
+['11/2017 – 03/2019','Software Development Engineer — Vector Informatik GmbH','Client in C#/C++, server in Java, Oracle DB, Jenkins CI, Scrum, TDD.'],
+['07/2019 – 09/2020','Technical Employee — Laser-Mikrotechnologie Dr. Kieburg GmbH','MultiCAM CAD tool in VB.NET; assembly and manufacturing of laser machines.'],
+['10/2019 – 03/2023','Founder — Tesla Model 3 rental, Berlin','Website, booking, PHP forms, LaTeX contracts and invoices.']],
+projects:[['phone-router','Android routing directory: a stable name resolves to rotating tunnel endpoints for SSH, HTTP and agent terminals. Java, Go, NixOS.','https://github.com/MBanucu/phone-router'],
+['freebuff (fork)','AI coding agent fork reporting state to the herdr runtime; runs natively on Termux/Android. On npm.','https://github.com/MBanucu/freebuff'],
+['herdr (fork)','Agent terminal runtime fork: Freebuff identity, Termux/Android layer, exact turn events. Rust.','https://github.com/MBanucu/herdr'],
+['agentphone','Android app giving an AI agent hands on a phone: cursor, taps, typing, setup over adb.','https://github.com/MBanucu/agentphone']],
+edu:[['2026 –','B.Sc. Mathematics — FernUniversität Hagen'],
+['10/2024 – 07/2025','M.Sc. Electrical Engineering & IT — KIT'],
+['10/2012 – 08/2016','B.Sc. Electrical Engineering & IT — University of Stuttgart (graduated)'],
+['09/2009 – 06/2012','Technisches Gymnasium Pforzheim (Abitur)']]},
+de:{tagline:'Softwareentwickler · B.Sc. Elektrotechnik & Informationstechnik · Mathematikstudent',
+intro:'Deutschland · Offen für Arbeit. Ich baue Systeme, bei denen Software auf Hardware trifft: Automotive-Werkzeuge, Android-Apps, eingebettete Controller, numerische Simulation — und Infrastruktur für KI-Coding-Agenten.',
+cta:'Kontakt aufnehmen',docs:'Vollständige Bewerbungsunterlagen (Lebenslauf, Zeugnisse):',
+note:'Wenn Sie Hilfe bei einem schwierigen Systemproblem brauchen, kontaktieren Sie mich — ich habe Zeit und baue gerne Dinge, die funktionieren.',
+foot:'Ausgeliefert von einem Android-Handy',
+about:'Ingenieur mit B.Sc. in Elektrotechnik und Informationstechnik von der Universität Stuttgart, wo meine Bachelorarbeit die optimierte Schwarz-Methode in der Magnetostatik mit FEM-Simulation (COMSOL) behandelte. Ich habe außerdem Physik und Mathematik in Stuttgart studiert und schließe einen B.Sc. in Mathematik an der FernUniversität Hagen ab. Beruflich habe ich Automotive-Software bei Vector Informatik und als Berater bei BMW ausgeliefert, CAD-Werkzeuge für Lasermikrobearbeitung sowie Echtzeit-Sensorvisualisierung. Von 2019 bis 2023 betrieb ich in Berlin mein eigenes Tesla-Model-3-Vermietungsunternehmen. Heute baue ich Open-Source-Werkzeuge für KI-Coding-Agenten auf Android/Termux, NixOS und Tailscale. Diese Seite wird von meinem Handy ausgeliefert.',
+jobs:[['05/2023 – 02/2024','Berater, Softwareentwicklung — BMW AG (über MEGIST GmbH)','Docker, Python, C, C++, Git, CANoe, Unreal Engine 5, Arduino, MCP2515.'],
+['11/2017 – 03/2019','Softwareentwicklungsingenieur — Vector Informatik GmbH','Client in C#/C++, Server in Java, Oracle DB, Jenkins CI, Scrum, TDD.'],
+['07/2019 – 09/2020','Technischer Mitarbeiter — Laser-Mikrotechnologie Dr. Kieburg GmbH','CAD-Werkzeug MultiCAM in VB.NET; Montage und Fertigung von Lasermaschinen.'],
+['10/2019 – 03/2023','Gründer — Tesla-Model-3-Vermietung, Berlin','Website, Buchung, PHP-Formulare, LaTeX-Verträge und -Rechnungen.']],
+projects:[['phone-router','Android-Routing-Verzeichnis: Ein stabiler Name löst zu rotierenden Tunnel-Endpunkten für SSH, HTTP und Agenten-Terminals auf. Java, Go, NixOS.','https://github.com/MBanucu/phone-router'],
+['freebuff (Fork)','Fork eines KI-Coding-Agenten, der seinen Status an die herdr-Laufzeit meldet; läuft nativ auf Termux/Android. Auf npm.','https://github.com/MBanucu/freebuff'],
+['herdr (Fork)','Fork einer Agenten-Terminal-Laufzeit: Freebuff-Identität, Termux/Android-Schicht, exakte Turn-Ereignisse. Rust.','https://github.com/MBanucu/herdr'],
+['agentphone','Android-App, die einem KI-Agenten Hände auf einem Handy gibt: Cursor, Tippen, Schreiben, Einrichtung über adb.','https://github.com/MBanucu/agentphone']],
+edu:[['2026 –','B.Sc. Mathematik — FernUniversität Hagen'],
+['10/2024 – 07/2025','M.Sc. Elektrotechnik & Informationstechnik — KIT'],
+['10/2012 – 08/2016','B.Sc. Elektrotechnik & Informationstechnik — Universität Stuttgart (abgeschlossen)'],
+['09/2009 – 06/2012','Technisches Gymnasium Pforzheim (Abitur)']]}};
+const $=id=>document.getElementById(id);
+function render(){const t=T[lang];
+$('tagline').textContent=t.tagline;$('intro').textContent=t.intro;$('ctaContact').textContent=t.cta;
+$('about').textContent=t.about;$('docsLab').textContent=t.docs;$('contactNote').textContent=t.note;$('footNote').textContent=t.foot;
+document.querySelectorAll('h2').forEach(h=>h.textContent=h.dataset[lang]);
+$('jobs').innerHTML=t.jobs.map(j=>`<div class="card"><span class="when">${j[0]}</span><h3>${j[1]}</h3><p>${j[2]}</p></div>`).join('');
+$('projects').innerHTML=t.projects.map(p=>`<div class="card"><h3><a href="${p[2]}">${p[0]}</a></h3><p>${p[1]}</p></div>`).join('');
+$('edu').innerHTML=t.edu.map(e=>`<div class="card"><span class="when">${e[0]}</span><p style="margin:.2rem 0">${e[1]}</p></div>`).join('');
+document.documentElement.lang=lang;}
+$('langBtn').onclick=()=>{lang=lang=='en'?'de':'en';$('langBtn').textContent=lang=='en'?'DE':'EN';render();};
+if(localStorage.theme=='light')document.body.classList.add('light');
+const sync=()=>$('themeBtn').textContent=document.body.classList.contains('light')?'☀️':'🌙';sync();
+$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.theme=document.body.classList.contains('light')?'light':'dark';sync();};
+$('y').textContent=new Date().getFullYear();render();
+</script></body></html>
