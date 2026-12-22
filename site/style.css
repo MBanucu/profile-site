@@ -39,3 +39,5 @@ main{flex:1;width:100%}
 footer{margin-top:auto}
 
 .traffic{white-space:normal}.traffic b{color:var(--acc)}
+
+h2[id]{scroll-margin-top:120px}
