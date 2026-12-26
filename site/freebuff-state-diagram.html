@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freebuff state communication — Michael Banucu</title>
+<link rel="stylesheet" href="style.css?v=bce76b3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2312233d%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22700%22%20fill%3D%22%2358a6ff%22%20text-anchor%3D%22middle%22%3EMB%3C%2Ftext%3E%3C%2Fsvg%3E">
+</head>
+<body>
+<nav>
+<a class="brand" href="index.html">Michael Banucu</a>
+<div class="links">
+<a href="index.html" data-en="Home" data-de="Start" class="">Home</a>
+<a href="timeline.html" data-en="Timeline" data-de="Laufbahn" class="">Timeline</a>
+<a href="work.html" data-en="Work" data-de="Beruf" class="">Work</a>
+<a href="projects.html" data-en="Projects" data-de="Projekte" class="">Projects</a>
+<a href="education.html" data-en="Education" data-de="Ausbildung" class="">Education</a>
+<a href="diagrams.html" data-en="How this site works" data-de="So funktioniert diese Seite" class="">How this site works</a>
+<a href="lifecycle.html" data-en="Freebuff lifecycle" data-de="Freebuff-Lebenszyklus" class="">Freebuff lifecycle</a>
+<a href="freebuff-state-diagram.html" data-en="State diagram" data-de="Statusdiagramm" class="on">State diagram</a>
+<a href="contact.html" data-en="Contact" data-de="Kontakt" class="">Contact</a>
+</div>
+<div class="sp"></div>
+<button id="themeBtn">🌙</button><button id="langBtn">DE</button>
+</nav>
+<main>
+<h1 data-en="Freebuff state communication: herdr · plugin · CLI" data-de="Freebuff-Statuskommunikation: herdr · Plugin · CLI">Freebuff state communication: herdr · plugin · CLI</h1>
+
+<p data-en="This page shows the planned state communication for the current Freebuff blocked-session fix. Three components are involved: the herdr agent terminal runtime, the Freebuff plugin running inside herdr (consumer.mjs), and the Freebuff CLI (lifecycle wire + chat bridge). The fix adds no new lifecycle state — idle, working and blocked are enough. The change is a single boolean (admissionFailed) added to the CLI's LifecycleStateInput so the blocked predicate can see failed admissions." data-de="Diese Seite zeigt die geplante Statuskommunikation für den aktuellen Freebuff-Fix für blockierte Sitzungen. Drei Komponenten sind beteiligt: die herdr-Agenten-Terminal-Laufzeit, das Freebuff-Plugin, das in herdr läuft (consumer.mjs), und die Freebuff-CLI (Lebenszyklus-Kabel + Chat-Bridge). Der Fix fügt keinen neuen Lebenszyklus-Status hinzu — idle, working und blocked reichen aus. Die Änderung ist ein einzelner boolescher Wert (admissionFailed), der zum LifecycleStateInput der CLI hinzugefügt wird, damit das blocked-Prädikat fehlgeschlagene Admissions sehen kann.">Three components, no new state.</p>
+
+<h2 data-en="Component overview" data-de="Komponentenübersicht">Component overview</h2>
+
+<svg viewBox="0 0 980 210" style="width:100%;height:auto;background:linear-gradient(160deg,var(--card),transparent);border:1px solid #30363d;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.25)" font-family="system-ui,sans-serif">
+<defs>
+<marker id="dcarr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#58a6ff"/></marker>
+<marker id="dccorr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f0883e"/></marker>
+<marker id="dcorG" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#3fb950"/></marker>
+<marker id="dcon" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#da3633"/></marker>
+</defs>
+
+<!-- herdr -->
+<rect x="14" y="30" width="240" height="160" rx="12" fill="#12233d" stroke="#58a6ff" stroke-width="2"/>
+<text x="134" y="55" fill="#fff" font-size="16" font-weight="700" text-anchor="middle" data-en="herdr" data-de="herdr">herdr</text>
+<text x="134" y="74" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="agent terminal runtime" data-de="Agent-Terminal-Laufzeit">agent terminal runtime</text>
+<line x1="24" y1="100" x2="234" y2="100" stroke="#30363d" stroke-width="1"/>
+<text x="134" y="115" fill="#e6edf3" font-size="13" font-weight="600" text-anchor="middle" data-en="Pane states" data-de="Pane-Zustände">Pane states</text>
+<circle cx="60" cy="137" r="7" fill="#3fb950"/><text x="74" y="141" fill="#e6edf3" font-size="12" data-en="idle" data-de="idle">idle</text>
+<circle cx="128" cy="137" r="7" fill="#58a6ff"/><text x="142" y="141" fill="#e6edf3" font-size="12" data-en="working" data-de="working">working</text>
+<circle cx="198" cy="137" r="7" fill="#da3633"/><text x="212" y="141" fill="#e6edf3" font-size="12" data-en="blocked" data-de="blocked">blocked</text>
+<text x="134" y="165" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="authoritative pane state" data-de="autoritativer Pane-Status">authoritative pane state</text>
+<text x="134" y="180" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="rejects prompts when blocked" data-de="lehnt Prompts ab, wenn blockiert">rejects prompts when blocked</text>
+
+<!-- plugin -->
+<rect x="360" y="30" width="240" height="160" rx="12" fill="#12233d" stroke="#f0883e" stroke-width="2"/>
+<text x="480" y="55" fill="#fff" font-size="16" font-weight="700" text-anchor="middle" data-en="Freebuff plugin" data-de="Freebuff-Plugin">Freebuff plugin</text>
+<text x="480" y="74" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="consumer.mjs inside herdr" data-de="consumer.mjs in herdr">consumer.mjs inside herdr</text>
+<line x1="370" y1="100" x2="590" y2="100" stroke="#30363d" stroke-width="1"/>
+<text x="480" y="115" fill="#e6edf3" font-size="13" font-weight="600" text-anchor="middle" data-en="Role" data-de="Rolle">Role</text>
+<text x="480" y="135" fill="#e6edf3" font-size="12" text-anchor="middle" data-en="receives lifecycle_hello" data-de="empfängt lifecycle_hello">receives lifecycle_hello</text>
+<text x="480" y="153" fill="#e6edf3" font-size="12" text-anchor="middle" data-en="detects blocked modal" data-de="erkennt blockierte Modalansicht">detects blocked modal</text>
+<text x="480" y="171" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="sets blocked via herdr CLI" data-de="setzt blocked über herdr-CLI">sets blocked via herdr CLI</text>
+
+<!-- CLI -->
+<rect x="696" y="30" width="270" height="160" rx="12" fill="#12233d" stroke="#3fb950" stroke-width="2"/>
+<text x="831" y="55" fill="#fff" font-size="16" font-weight="700" text-anchor="middle" data-en="Freebuff CLI" data-de="Freebuff-CLI">Freebuff CLI</text>
+<text x="831" y="74" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="lifecycle wire + chat bridge" data-de="Lebenszyklus-Kabel + Chat-Bridge">lifecycle wire + chat bridge</text>
+<line x1="706" y1="100" x2="956" y2="100" stroke="#30363d" stroke-width="1"/>
+<text x="831" y="115" fill="#e6edf3" font-size="13" font-weight="600" text-anchor="middle" data-en="Parts" data-de="Teile">Parts</text>
+<text x="831" y="135" fill="#e6edf3" font-size="12" text-anchor="middle" data-en="lifecycle wire: state derivation" data-de="Lebenszyklus-Kabel: Statusableitung">lifecycle wire: state derivation</text>
+<text x="831" y="153" fill="#e6edf3" font-size="12" text-anchor="middle" data-en="admission: failed-modal detection" data-de="Admission: Erkennung fehlgeschlagener Modalansicht">admission: failed-modal detection</text>
+<text x="831" y="171" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="chat bridge: room delivery" data-de="Chat-Bridge: Raumlieferung">chat bridge: room delivery</text>
+</svg>
+
+<p style="color:var(--mut);font-size:.85rem;margin-top:.3rem" data-en="State is coordinator-local: herdr owns the authoritative pane state. The plugin sets it. The CLI derives and reports it. No new state — idle / working / blocked are reused." data-de="Status ist klassifizierer-lokal: herdr besitzt den autoritativen Pane-Status. Das Plugin setzt ihn. Die CLI leitet ihn ab und meldet ihn. Kein neuer Status — idle / working / blocked werden wiederverwendet.">State is coordinator-local: herdr owns the authoritative pane state.</p>
+
+<h2 data-en="State flow" data-de="Statusfluss">State flow</h2>
+
+<svg viewBox="0 0 980 440" style="width:100%;height:auto;background:linear-gradient(160deg,var(--card),transparent);border:1px solid #30363d;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.25)" font-family="system-ui,sans-serif">
+<defs>
+<marker id="darrb" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#58a6ff"/></marker>
+<marker id="darrO" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f0883e"/></marker>
+<marker id="darrG" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#3fb950"/></marker>
+<marker id="darrR" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#da3633"/></marker>
+</defs>
+
+<text x="134" y="22" fill="#58a6ff" font-size="12" font-weight="700" text-anchor="middle" data-en="herdr" data-de="herdr">herdr</text>
+<text x="480" y="22" fill="#f0883e" font-size="12" font-weight="700" text-anchor="middle" data-en="plugin" data-de="Plugin">plugin</text>
+<text x="831" y="22" fill="#3fb950" font-size="12" font-weight="700" text-anchor="middle" data-en="CLI" data-de="CLI">CLI</text>
+
+<!-- 1. Agent starts -->
+<rect x="14" y="40" width="240" height="48" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="134" y="61" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="1. Start" data-de="1. Start">1. Start</text>
+<text x="134" y="77" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="chat bridge reads token files" data-de="Chat-Bridge liest Token-Dateien">chat bridge reads token files</text>
+
+<rect x="360" y="40" width="240" height="48" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="480" y="61" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="1. Plugin starts" data-de="1. Plugin startet">1. Plugin starts</text>
+<text x="480" y="77" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="registers for lifecycle events" data-de="registriert sich für Lebenszyklus-Ereignisse">registers for lifecycle events</text>
+
+<rect x="696" y="40" width="270" height="48" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="831" y="61" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="1. Lifecycle wire starts" data-de="1. Lebenszyklus-Kabel startet">1. Lifecycle wire starts</text>
+<text x="831" y="77" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="subscribes: session + admission stores" data-de="abonniert: Session- + Admission-Speicher">subscribes: session + admission stores</text>
+
+<!-- 2. Request / idle -->
+<rect x="14" y="102" width="240" height="48" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="134" y="123" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="2. Session requested" data-de="2. Sitzung angefordert">2. Session requested</text>
+
+<rect x="360" y="102" width="240" height="48" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="480" y="123" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="2. Listens" data-de="2. Hört zu">2. Listens</text>
+<text x="480" y="139" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="for lifecycle_hello" data-de="für lifecycle_hello">for lifecycle_hello</text>
+
+<rect x="696" y="102" width="270" height="48" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="831" y="123" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="2. Derive: idle" data-de="2. Ableiten: idle">2. Derive: idle</text>
+<text x="831" y="139" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="admission?.phase !== failed" data-de="admission?.phase !== failed">admission?.phase !== failed</text>
+
+<!-- 3. Working -->
+<rect x="14" y="165" width="240" height="48" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="134" y="186" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="3. Prompt sent" data-de="3. Prompt gesendet">3. Prompt sent</text>
+<text x="134" y="202" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="chat bridge delivers to room" data-de="Chat-Bridge liefert an Raum">chat bridge delivers to room</text>
+
+<rect x="360" y="165" width="240" height="48" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="480" y="186" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="3. lifecycle_hello" data-de="3. lifecycle_hello">3. lifecycle_hello</text>
+<text x="480" y="202" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="paneId + initial state → plugin" data-de="PaneId + Anfangsstatus → Plugin">paneId + initial state → plugin</text>
+
+<rect x="696" y="165" width="270" height="48" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="831" y="186" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="3. Derive: working" data-de="3. Ableiten: working">3. Derive: working</text>
+<text x="831" y="202" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="sessionReady && no failure" data-de="sessionReady && kein Fehlschlag">sessionReady && no failure</text>
+
+<line x1="600" y1="150" x2="374" y2="150" stroke="#3fb950" stroke-width="1.5" marker-end="url(#darrG)" stroke-dasharray="4 3"/>
+<text x="486" y="147" fill="#3fb950" font-size="10" text-anchor="middle" data-en="lifecycle_hello" data-de="lifecycle_hello">lifecycle_hello</text>
+
+<line x1="696" y1="148" x2="696" y2="165" stroke="#58a6ff" stroke-width="1" stroke-dasharray="3 3"/>
+
+<!-- 4. Blocked detection -->
+<rect x="14" y="225" width="240" height="54" rx="8" fill="#161b22" stroke="#da3633" stroke-width="1.5"/>
+<text x="134" y="248" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="4a. Blocked modal" data-de="4a. Blockierte Modalansicht">4a. Blocked modal</text>
+<text x="134" y="265" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="released session or hours paywall" data-de="freigegebene Sitzung oder Zeitkontingent">released session or hours paywall</text>
+
+<rect x="360" y="225" width="240" height="54" rx="8" fill="#161b22" stroke="#da3633" stroke-width="1.5"/>
+<text x="480" y="248" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="4a. Detect" data-de="4a. Erkennen">4a. Detect</text>
+<text x="480" y="265" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="admission?.phase === failed" data-de="admission?.phase === failed">admission?.phase === failed</text>
+
+<rect x="696" y="225" width="270" height="54" rx="8" fill="#161b22" stroke="#da3633" stroke-width="1.5"/>
+<text x="831" y="248" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="4a. Derive: blocked" data-de="4a. Ableiten: blocked">4a. Derive: blocked</text>
+<text x="831" y="265" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="admissionFailed → blocked condition" data-de="admissionFailed → blocked-Bedingung">admissionFailed → blocked condition</text>
+
+<!-- Arrow: CLI → plugin (admission update) -->
+<line x1="696" y1="200" x2="600" y2="225" stroke="#da3633" stroke-width="1.5" marker-end="url(#darrR)" stroke-dasharray="4 3"/>
+<text x="648" y="218" fill="#da3633" font-size="10" text-anchor="middle" data-en="admission update" data-de="Admission-Update">admission update</text>
+
+<line x1="696" y1="225" x2="696" y2="200" stroke="#da3633" stroke-width="1" stroke-dasharray="3 3"/>
+
+<!-- 5. Set blocked in herdr -->
+<rect x="14" y="295" width="240" height="48" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<text x="134" y="316" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="5. Set blocked" data-de="5. blocked setzen">5. Set blocked</text>
+<text x="134" y="332" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="herdr pane report-agent --state blocked" data-de="herdr pane report-agent --state blocked">herdr pane report-agent --state blocked</text>
+
+<rect x="360" y="295" width="240" height="48" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+<text x="480" y="316" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="5. Call herdr CLI" data-de="5. herdr-CLI aufrufen">5. Call herdr CLI</text>
+<text x="480" y="332" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="execFile + HERDR_BIN_PATH" data-de="execFile + HERDR_BIN_PATH">execFile + HERDR_BIN_PATH</text>
+
+<rect x="696" y="295" width="270" height="48" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="831" y="316" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="5. herdr: blocked" data-de="5. herdr: blocked">5. herdr: blocked</text>
+<text x="831" y="332" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="prompts rejected until recovery" data-de="Prompts abgelehnt bis Wiederherstellung">prompts rejected until recovery</text>
+
+<line x1="374" y1="295" x2="254" y2="320" stroke="#f0883e" stroke-width="2" marker-end="url(#darrO)"/>
+<text x="312" y="291" fill="#f0883e" font-size="10" text-anchor="middle" data-en="report-agent --state blocked" data-de="report-agent --state blocked">report-agent --state blocked</text>
+
+<!-- 6. Recovery -->
+<rect x="14" y="358" width="240" height="44" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="134" y="378" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="6. Recovery" data-de="6. Wiederherstellung">6. Recovery</text>
+<text x="134" y="393" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="Enter: retry or choose model" data-de="Enter: Wiederholen oder Modell wählen">Enter: retry or choose model</text>
+
+<rect x="360" y="358" width="240" height="44" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="480" y="378" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="6. Send keys" data-de="6. Tasten senden">6. Send keys</text>
+<text x="480" y="393" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="herdr pane send-keys &lt;pane&gt; enter" data-de="herdr pane send-keys &lt;pane&gt; enter">herdr pane send-keys &lt;pane&gt; enter</text>
+
+<rect x="696" y="358" width="270" height="44" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+<text x="831" y="378" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="middle" data-en="6. State: idle / working" data-de="6. Status: idle / working">6. State: idle / working</text>
+<text x="831" y="393" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="admission reset, session restarts" data-de="Admission zurückgesetzt, Sitzung neu">admission reset, session restarts</text>
+
+<line x1="374" y1="358" x2="254" y2="375" stroke="#3fb950" stroke-width="2" marker-end="url(#darrG)"/>
+<text x="312" y="354" fill="#3fb950" font-size="10" text-anchor="middle" data-en="send-keys enter" data-de="send-keys enter">send-keys enter</text>
+
+<!-- Legend -->
+<rect x="782" y="30" width="180" height="108" rx="8" fill="none" stroke="#30363d"/>
+<text x="872" y="50" fill="#e6edf3" font-size="11" font-weight="600" text-anchor="middle" data-en="Legend" data-de="Legende">Legend</text>
+<line x1="798" y1="65" x2="818" y2="65" stroke="#58a6ff" stroke-width="2" marker-end="url(#darrb)"/><text x="824" y="69" fill="#9fb3c8" font-size="10" data-en="lifecycle_hello event" data-de="lifecycle_hello-Ereignis">lifecycle_hello</text>
+<line x1="798" y1="80" x2="818" y2="80" stroke="#f0883e" stroke-width="2" marker-end="url(#darrO)"/><text x="824" y="84" fill="#9fb3c8" font-size="10" data-en="plugin → herdr CLI call" data-de="Plugin → herdr-CLI-Aufruf">plugin → herdr CLI</text>
+<line x1="798" y1="95" x2="818" y2="95" stroke="#3fb950" stroke-width="2" marker-end="url(#darrG)"/><text x="824" y="99" fill="#9fb3c8" font-size="10" data-en="herdr send-keys / state" data-de="herdr send-keys / Status">herdr send-keys</text>
+<line x1="798" y1="110" x2="818" y2="110" stroke="#da3633" stroke-width="2" marker-end="url(#darrR)"/><text x="824" y="114" fill="#9fb3c8" font-size="10" data-en="blocked detection" data-de="blockierte Erkennung">blocked detection</text>
+</svg>
+
+<h2 data-en="State derivation in the CLI" data-de="Statusableitung in der CLI">State derivation in the CLI</h2>
+
+<p data-en="The lifecycle wire (cli/src/lifecycle/wire.ts) derives the pane state from two inputs: the session state and the admission state. The blocked predicate is: session failure with no retry, OR admission phase is failed. The fix adds one boolean field (admissionFailed) to LifecycleStateInput — no new state is introduced. Both the released-session modal and the hours paywall set admission.phase to 'failed', so a single check covers both (and also metadata_error and start_error admissions)." data-de="Das Lebenszyklus-Kabel (cli/src/lifecycle/wire.ts) leitet den Pane-Status aus zwei Eingaben ab: dem Sitzungsstatus und dem Admission-Status. Das blocked-Prädikat ist: Sitzungsfehler ohne Wiederholung, oder Admission-Status ist failed. Der Fix fügt ein boolesches Feld (admissionFailed) zu LifecycleStateInput hinzu — kein neuer Status. Sowohl die freigegebene Modalansicht als auch das Zeitkontingent setzen admission.phase auf 'failed', sodass eine einzelne Prüfung beide abdeckt (sowie metadata_error- und start_error-Admissions).">The lifecycle wire derives state from session + admission. No new state.</p>
+
+<svg viewBox="0 0 980 160" style="width:100%;height:auto;background:linear-gradient(160deg,var(--card),transparent);border:1px solid #30363d;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.25)" font-family="system-ui,sans-serif">
+<defs>
+<marker id="darrx" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#58a6ff"/></marker>
+</defs>
+
+<rect x="14" y="20" width="190" height="55" rx="10" fill="#12233d" stroke="#58a6ff"/>
+<text x="109" y="42" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" data-en="Session state" data-de="Sitzungsstatus">Session state</text>
+<text x="109" y="60" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="failure + retry" data-de="failure + retry">failure + retry</text>
+
+<rect x="230" y="20" width="190" height="55" rx="10" fill="#12233d" stroke="#3fb950"/>
+<text x="325" y="42" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" data-en="Admission state" data-de="Admission-Status">Admission state</text>
+<text x="325" y="60" fill="#9fb3c8" font-size="11" text-anchor="middle" data-en="phase: failed when modal shown" data-de="phase: failed wenn Modalansicht">phase: failed when modal shown</text>
+
+<line x1="204" y1="47" x2="230" y2="47" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#darrx)"/>
+<line x1="420" y1="47" x2="450" y2="47" stroke="#3fb950" stroke-width="1.5" marker-end="url(#darrx)"/>
+
+<rect x="450" y="20" width="150" height="55" rx="10" fill="#12233d" stroke="#a371f7"/>
+<text x="525" y="42" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" data-en="Input" data-de="Eingabe">Input</text>
+<text x="525" y="60" fill="#a371f7" font-size="11" text-anchor="middle" data-en="LifecycleStateInput" data-de="LifecycleStateInput">LifecycleStateInput</text>
+
+<line x1="600" y1="47" x2="626" y2="47" stroke="#a371f7" stroke-width="1.5" marker-end="url(#darrx)"/>
+
+<rect x="626" y="20" width="150" height="55" rx="10" fill="#12233d" stroke="#f0883e"/>
+<text x="701" y="42" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" data-en="Derive" data-de="Ableiten">Derive</text>
+<text x="701" y="60" fill="#f0883e" font-size="11" text-anchor="middle" data-en="deriveLifecycleState()" data-de="deriveLifecycleState()">deriveLifecycleState()</text>
+
+<line x1="776" y1="47" x2="800" y2="47" stroke="#f0883e" stroke-width="1.5" marker-end="url(#darrx)"/>
+
+<rect x="800" y="20" width="160" height="55" rx="10" fill="#12233d" stroke="#da3633"/>
+<text x="880" y="42" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" data-en="Pane state" data-de="Pane-Status">Pane state</text>
+<text x="880" y="60" fill="#da3633" font-size="11" text-anchor="middle" data-en="idle / working / blocked" data-de="idle / working / blocked">idle / working / blocked</text>
+
+<text x="525" y="100" fill="#3fb950" font-size="11" text-anchor="middle" data-en="+ admissionFailed?: boolean" data-de="+ admissionFailed?: boolean">+ admissionFailed?: boolean</text>
+<text x="525" y="118" fill="#da3633" font-size="11" text-anchor="middle" data-en="blocked if admissionFailed" data-de="blocked wenn admissionFailed">blocked if admissionFailed</text>
+
+<text x="880" y="100" fill="#da3633" font-size="11" text-anchor="middle" data-en="blocked priority > session_ready" data-de="blocked-Priorität > session_ready">blocked priority &gt; session_ready</text>
+<text x="880" y="118" fill="#3fb950" font-size="11" text-anchor="middle" data-en="no new state" data-de="kein neuer Status">no new state</text>
+</svg>
+
+<h2 data-en="Chat bridge is separate" data-de="Chat-Bridge ist separat">Chat bridge is separate</h2>
+<p data-en="The chat bridge (scripts/chat-bridge.ts) does not set pane state. It discovers agents from token files in CONFIG_DIR/agents/, delivers agent messages to the room, and persists a cursor for restarts. Two failure modes in the bridge are out of scope for this diagram: treating agent_prompt_stalled as delivered (silent message loss) and saving the cursor before async delivery completes (restart can drop a message). Those are separate bridge fixes, not state flow issues." data-de="Die Chat-Bridge (scripts/chat-bridge.ts) setzt keinen Pane-Status. Sie erkennt Agenten aus Token-Dateien in CONFIG_DIR/agents/, liefert Agentennachrichten an den Raum und speichert einen Cursor für Neustarts. Zwei Fehlermodi in der Bridge sind nicht Gegenstand dieses Diagramms: agent_prompt_stalled als zugestellt behandeln (stiller Nachrichtenverlust) und den Cursor vor Abschluss der asynchronen Zustellung speichern (Neustart kann eine Nachricht verlieren). Das sind separate Bridge-Fixes, keine Statusflussprobleme.">The chat bridge is separate from state derivation.</p>
+
+<p style="color:var(--mut);font-size:.85rem;margin-top:1.5rem" data-en="Scope: planned fix for the Freebuff blocked-session problem. Lifecycle wire change only (admissionFailed in LifecycleStateInput) — not yet applied. Chat bridge and plugin recovery are separate work items. Source: MBanucu/freebuff (cli/src/lifecycle/wire.ts), MBanucu/herdr (consumer.mjs, herdr pane CLI)." data-de="Umfang: geplanter Fix für das Freebuff-Problem blockierter Sitzungen. Nur Änderung am Lebenszyklus-Kabel (admissionFailed in LifecycleStateInput) — noch nicht angewendet. Chat-Bridge und Plugin-Wiederherstellung sind separate Arbeitsgegenstände. Quelle: MBanucu/freebuff (cli/src/lifecycle/wire.ts), MBanucu/herdr (consumer.mjs, herdr pane-CLI).">Scope: planned lifecycle wire change only — not yet applied.</p>
+</main>
+<footer>© <span id="y"></span> Michael Banucu · <span data-en="Served from an Android phone" data-de="Ausgeliefert von einem Android-Handy">Served from an Android phone</span> · <a href="imprint.html" data-en="Imprint" data-de="Impressum">Imprint</a> · <a href="privacy.html" data-en="Privacy" data-de="Datenschutz">Privacy</a></footer>
+<script src="app.js?v=rtui20261221"></script>
+<script>stateDiagramPage</script>
+</body>
+</html>
